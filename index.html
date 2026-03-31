@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>PassX Pro | Enterprise Password Manager | BTech Final Year Project</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <!-- CryptoJS for AES-256 encryption -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <!-- External CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="alertToast" class="alert-toast"><i class="fas fa-check-circle"></i> <span id="toastMsg">Copied!</span></div>
+
+<!-- AUTHENTICATION SECTION -->
+<div id="authSection" class="auth-wrapper">
+    <div class="auth-card">
+        <div class="logo-icon">
+            <i class="fas fa-shield-haltered"></i>
+        </div>
+        <h2>PassX Pro</h2>
+        <p class="subtitle">Enterprise Grade Password Manager</p>
+        <div id="authFormContainer">
+            <div class="input-group">
+                <label><i class="fas fa-user"></i> Username</label>
+                <input type="text" id="loginUsername" placeholder="Enter username" value="rajdeep">
+            </div>
+            <div class="input-group">
+                <label><i class="fas fa-lock"></i> Master Password</label>
+                <input type="password" id="loginPassword" placeholder="••••••••" value="rajdeep123">
+            </div>
+            <button class="btn-glow" id="authSubmitBtn"><i class="fas fa-unlock-alt"></i> Unlock Vault</button>
+            <div class="demo-badge">
+                <i class="fas fa-info-circle"></i> Demo Credentials: <strong>rajdeep</strong> / <strong>rajdeep123</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp" class="app-wrapper">
+    <nav class="glass-nav">
+        <div class="logo-area">
+            <i class="fas fa-fingerprint"></i> 
+            <span>PassX Pro</span>
+            <span class="badge">v2.0</span>
+        </div>
+        <div class="user-badge">
+            <i class="fas fa-user-circle"></i> 
+            <span id="displayUser">rajdeep</span>
+            <button class="logout-btn" id="logoutMainBtn"><i class="fas fa-sign-out-alt"></i> Lock</button>
+        </div>
+    </nav>
+
+    <!-- Dashboard Stats -->
+    <div class="stats-dashboard">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-key"></i></div>
+            <div class="stat-info">
+                <h4>Total Entries</h4>
+                <div class="value" id="totalEntries">0</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="stat-info">
+                <h4>Weak Passwords</h4>
+                <div class="value" id="weakCount">0</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+            <div class="stat-info">
+                <h4>Security Score</h4>
+                <div class="value" id="secScore">0%</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-shield-alt"></i></div>
+            <div class="stat-info">
+                <h4>Encryption</h4>
+                <div class="value">AES-256</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search & Filter -->
+    <div class="action-bar">
+        <div class="search-wrapper">
+            <i class="fas fa-search"></i>
+            <input type="text" class="search-box" id="searchInput" placeholder="Search website or username...">
+        </div>
+        <select class="filter-select" id="strengthFilter">
+            <option value="all">🔆 All Passwords</option>
+            <option value="weak">⚠️ Weak Only</option>
+            <option value="medium">📊 Medium Only</option>
+            <option value="strong">✅ Strong Only</option>
+        </select>
+        <button id="exportBtn" class="action-btn"><i class="fas fa-download"></i> Export</button>
+        <button id="importBtn" class="action-btn"><i class="fas fa-upload"></i> Import</button>
+        <input type="file" id="importFile" accept=".json" style="display: none;">
+    </div>
+
+    <!-- Passwords Table -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th><i class="fas fa-globe"></i> Website</th>
+                    <th><i class="fas fa-user"></i> Username</th>
+                    <th><i class="fas fa-key"></i> Password</th>
+                    <th><i class="fas fa-chart-simple"></i> Strength</th>
+                    <th><i class="fas fa-cog"></i> Actions</th>
+                </tr>
+            </thead>
+            <tbody id="passwordTableBody">
+                <tr class="empty-row"><td colspan="5"><i class="fas fa-lock-open"></i> No credentials found. Add your first password below.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Add / Edit Form -->
+    <div class="form-panel">
+        <h3><i class="fas fa-plus-circle"></i> <span id="formModeLabel">Add New Credential</span></h3>
+        <div class="form-row">
+            <div class="input-wrapper">
+                <i class="fas fa-link"></i>
+                <input type="text" id="webInput" placeholder="Website URL">
+            </div>
+            <div class="input-wrapper">
+                <i class="fas fa-envelope"></i>
+                <input type="text" id="userInput" placeholder="Username / Email">
+            </div>
+            <div class="input-wrapper password-wrapper">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="pwInput" placeholder="Password">
+                <button class="toggle-pw" id="togglePasswordBtn"><i class="fas fa-eye"></i></button>
+            </div>
+            <button class="gen-pw" id="generatePwBtn"><i class="fas fa-magic"></i> Generate</button>
+        </div>
+        <div id="pwStrengthHint" class="strength-hint"></div>
+        <div class="form-actions">
+            <button class="btn-primary" id="saveCredBtn"><i class="fas fa-save"></i> Save Password</button>
+            <button class="btn-secondary" id="cancelEditBtn" style="display:none;">Cancel</button>
+        </div>
+    </div>
+    
+    
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
